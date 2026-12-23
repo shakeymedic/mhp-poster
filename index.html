@@ -47,6 +47,7 @@
             flex-direction: column;
             gap: 6mm;
             overflow: hidden;
+            flex-shrink: 0; /* keep the true A3 width; narrow screens scale the sheet instead (see script) */
         }
 
         /* Header Section */
@@ -298,6 +299,10 @@
             .fab-print {
                 display: none;
             }
+            /* The on-screen shrink-to-fit must never apply to the printed A3 page */
+            .a3-poster {
+                zoom: 1 !important;
+            }
         }
     </style>
 </head>
@@ -505,6 +510,19 @@
             alert("Please select 'Save as PDF' and ensure the paper size is set to 'A3' in your print settings.");
             window.print();
         }
+
+        // On screens narrower than the A3 sheet (phones, small tablets), shrink the whole poster to fit
+        // the width instead of cutting it off at the right edge. Printing is unaffected.
+        function fitPosterToScreen() {
+            var poster = document.querySelector('.a3-poster');
+            if (!poster) return;
+            poster.style.zoom = 1;
+            var scale = Math.min(1, document.documentElement.clientWidth / poster.offsetWidth);
+            poster.style.zoom = scale;
+        }
+        window.addEventListener('resize', fitPosterToScreen);
+        window.addEventListener('orientationchange', fitPosterToScreen);
+        fitPosterToScreen();
 
         window.addEventListener('beforeprint', function() {
             console.log('Preparing to print A3 poster.');
